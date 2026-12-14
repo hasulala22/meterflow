@@ -1,9 +1,8 @@
-﻿package com.meterflow.invoicing;
+package com.meterflow.invoicing;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Map;
 @RestController
 @RequestMapping("/api/invoices")
@@ -23,11 +22,11 @@ public class InvoiceController {
         this.repository = repository;
     }
     @GetMapping
-    public List<Invoice> listAll() {
+    public Object listAll() {
         return repository.findAll();
     }
     @PostMapping("/billing-run")
-    public ResponseEntity<?> billingRun(@RequestBody BillingRunRequest req) {
+    public ResponseEntity<Object> billingRun(@RequestBody BillingRunRequest req) {
         var existingOpt = repository.findByBillingRunKey(req.billingRunKey());
         if (existingOpt.isPresent()) {
             Invoice existing = existingOpt.get();
@@ -46,31 +45,31 @@ public class InvoiceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(invoice));
     }
     @PostMapping("/{id}/issue")
-    public ResponseEntity<?> issue(@PathVariable Long id) {
+    public ResponseEntity<Object> issue(@PathVariable Long id) {
         return repository.findById(id).map(inv -> {
             inv.issue();
-            return ResponseEntity.ok(repository.save(inv));
+            return ResponseEntity.<Object>ok(repository.save(inv));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
     @PostMapping("/{id}/pay")
-    public ResponseEntity<?> pay(@PathVariable Long id) {
+    public ResponseEntity<Object> pay(@PathVariable Long id) {
         return repository.findById(id).map(inv -> {
             inv.markPaid();
-            return ResponseEntity.ok(repository.save(inv));
+            return ResponseEntity.<Object>ok(repository.save(inv));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
     @PostMapping("/{id}/void")
-    public ResponseEntity<?> voidInv(@PathVariable Long id) {
+    public ResponseEntity<Object> voidInv(@PathVariable Long id) {
         return repository.findById(id).map(inv -> {
             inv.voidInvoice();
-            return ResponseEntity.ok(repository.save(inv));
+            return ResponseEntity.<Object>ok(repository.save(inv));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
     @PostMapping("/{id}/credit-note")
-    public ResponseEntity<?> creditNote(@PathVariable Long id, @RequestBody CreditNoteRequest req) {
+    public ResponseEntity<Object> creditNote(@PathVariable Long id, @RequestBody CreditNoteRequest req) {
         return repository.findById(id).map(inv -> {
             inv.creditNote(req.amount());
-            return ResponseEntity.ok(repository.save(inv));
+            return ResponseEntity.<Object>ok(repository.save(inv));
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

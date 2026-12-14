@@ -16,10 +16,12 @@ C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\metering\UsageEventR
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\notifications\NotificationController.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\notifications\NotificationLog.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\notifications\NotificationLogRepository.java
+C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\OpenApiController.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\Payment.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentController.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentRepository.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentStatus.java
+C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\SecurityConfig.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\shared\Money.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\subscriptions\Subscription.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\subscriptions\SubscriptionController.java
