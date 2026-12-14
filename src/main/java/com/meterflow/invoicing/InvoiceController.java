@@ -1,4 +1,5 @@
 package com.meterflow.invoicing;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,8 +23,8 @@ public class InvoiceController {
         this.repository = repository;
     }
     @GetMapping
-    public Object listAll() {
-        return repository.findAll();
+    public Object listAll(Pageable pageable) {
+        return repository.findAll(pageable);
     }
     @PostMapping("/billing-run")
     public ResponseEntity<Object> billingRun(@RequestBody BillingRunRequest req) {

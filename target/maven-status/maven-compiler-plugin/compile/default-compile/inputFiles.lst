@@ -22,6 +22,7 @@ C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentCont
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentRepository.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\payments\PaymentStatus.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\SecurityConfig.java
+C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\shared\GlobalExceptionHandler.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\shared\Money.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\subscriptions\Subscription.java
 C:\Users\User\Desktop\meterflow\src\main\java\com\meterflow\subscriptions\SubscriptionController.java
