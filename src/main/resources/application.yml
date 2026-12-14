@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: meterflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/meterflow}
+    username: ${DB_USER:meterflow}
+    password: ${DB_PASSWORD:meterflow_secret}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  modulith:
+    events:
+      jdbc-schema-initialization:
+        enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
