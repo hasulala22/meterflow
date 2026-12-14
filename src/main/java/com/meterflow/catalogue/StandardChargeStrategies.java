@@ -43,4 +43,48 @@ public class StandardChargeStrategies {
             return new Money(total, plan.getCurrency());
         }
     }
+
+    @Component
+    public static class GraduatedTierStrategy implements ChargeStrategy {
+        @Override
+        public ChargeType supportedType() { return ChargeType.GRADUATED_TIER; }
+
+        @Override
+        public Money calculate(Plan plan, long billableUnits) {
+            if (billableUnits <= 0) return Money.zero(plan.getCurrency());
+            long firstTierUnits = Math.min(billableUnits, plan.getTierThreshold());
+            long secondTierUnits = Math.max(0, billableUnits - plan.getTierThreshold());
+
+            BigDecimal firstCost = plan.getUnitPrice().multiply(BigDecimal.valueOf(firstTierUnits));
+            BigDecimal secondCost = plan.getTierUnitPrice().multiply(BigDecimal.valueOf(secondTierUnits));
+            return new Money(firstCost.add(secondCost), plan.getCurrency());
+        }
+    }
+
+    @Component
+    public static class VolumeTierStrategy implements ChargeStrategy {
+        @Override
+        public ChargeType supportedType() { return ChargeType.VOLUME_TIER; }
+
+        @Override
+        public Money calculate(Plan plan, long billableUnits) {
+            if (billableUnits <= 0) return Money.zero(plan.getCurrency());
+            BigDecimal activeRate = billableUnits > plan.getTierThreshold()
+                    ? plan.getTierUnitPrice()
+                    : plan.getUnitPrice();
+            return new Money(activeRate.multiply(BigDecimal.valueOf(billableUnits)), plan.getCurrency());
+        }
+    }
+
+    @Component
+    public static class PerSeatStrategy implements ChargeStrategy {
+        @Override
+        public ChargeType supportedType() { return ChargeType.PER_SEAT; }
+
+        @Override
+        public Money calculate(Plan plan, long billableUnits) {
+            long seats = Math.max(1, billableUnits);
+            return new Money(plan.getUnitPrice().multiply(BigDecimal.valueOf(seats)), plan.getCurrency());
+        }
+    }
 }
