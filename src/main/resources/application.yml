@@ -17,8 +17,19 @@ spring:
     problemdetails:
       enabled: true
 
+meterflow:
+  webhook:
+    secret: ${WEBHOOK_SECRET:meterflow-hmac-secret-2026}
+  tax:
+    vat-rate: 0.15
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
+
+logging:
+  structured:
+    format:
+      console: logstash
