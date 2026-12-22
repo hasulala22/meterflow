@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeterFlow — Billing & Operations Console</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121931;
+      --panel-2: #182242;
+      --text: #e6ecff;
+      --muted: #9fb0df;
+      --accent: #4f8cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: #26345e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Segoe UI, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input, textarea, select, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    button {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      border-color: var(--border);
+    }
+    main {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .modules {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .row > * { flex: 1; min-width: 140px; }
+    pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #070b16;
+      border: 1px solid var(--border);
+      color: #cfe0ff;
+      font-size: 12px;
+      overflow: auto;
+      max-height: 280px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .status { font-size: 12px; color: var(--muted); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MeterFlow Console</h1>
+      <p>Usage-Based Billing Engine • Spring Modulith</p>
+    </div>
+    <div class="auth-bar">
+      <input id="username" value="admin" placeholder="Username" />
+      <input id="password" type="password" value="meterflow123" placeholder="Password" />
+      <button onclick="loadInvoices()">Load Invoices</button>
+      <button class="secondary" onclick="loadNotifications()">Notifications</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Bounded Modules</h2>
+      <div class="modules">
+        <span class="pill">catalogue</span>
+        <span class="pill">subscriptions</span>
+        <span class="pill">metering</span>
+        <span class="pill">invoicing</span>
+        <span class="pill">payments</span>
+        <span class="pill">notifications</span>
+        <span class="pill">shared</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Invoices <span class="status" id="invStatus"></span></h2>
+        <div class="row">
+          <input id="page" type="number" value="0" min="0" />
+          <input id="size" type="number" value="5" min="1" max="50" />
+          <button onclick="loadInvoices()">Fetch Page</button>
+        </div>
+        <pre id="invoicesOut">Click "Load Invoices" to inspect /api/invoices</pre>
+      </section>
+
+      <section class="card">
+        <h2>Send Notification <span class="status" id="notifStatus"></span></h2>
+        <div class="row">
+          <input id="recipient" placeholder="recipient (e.g. billing@acme.io)" />
+          <input id="eventType" placeholder="eventType (e.g. INVOICE_ISSUED)" />
+        </div>
+        <textarea id="payload" rows="3" placeholder='{"invoiceId":1}'></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button onclick="sendNotification()">POST /api/notifications/send</button>
+          <button class="secondary" onclick="loadNotifications()">GET /api/notifications</button>
+        </div>
+        <pre id="notifOut">Ready to send or list notifications.</pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function authHeader() {
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      return 'Basic ' + btoa(u + ':' + p);
+    }
+
+    async function loadInvoices() {
+      const page = document.getElementById('page').value || 0;
+      const size = document.getElementById('size').value || 5;
+      const statusEl = document.getElementById('invStatus');
+      const outEl = document.getElementById('invoicesOut');
+      statusEl.textContent = 'Loading...';
+      try {
+        const res = await fetch(`/api/invoices?page=${page}&size=${size}`, {
+          headers: { Authorization: authHeader() }
+        });
+        const text = await res.text();
+        statusEl.textContent = `HTTP ${res.status}`;
+        outEl.textContent = formatJson(text);
+      } catch (e) {
+        statusEl.textContent = 'Error';
+        outEl.textContent = e.message;
+      }
+    }
+
+    async function loadNotifications() {
+      const statusEl = document.getElementById('notifStatus');
+      const outEl = document.getElementById('notifOut');
+      statusEl.textContent = 'Loading...';
+      try {
+        const res = await fetch('/api/notifications?page=0&size=5', {
+          headers: { Authorization: authHeader() }
+        });
+        const text = await res.text();
+        statusEl.textContent = `HTTP ${res.status}`;
+        outEl.textContent = formatJson(text);
+      } catch (e) {
+        statusEl.textContent = 'Error';
+        outEl.textContent = e.message;
+      }
+    }
+
+    async function sendNotification() {
+      const statusEl = document.getElementById('notifStatus');
+      const outEl = document.getElementById('notifOut');
+      const body = {
+        recipient: document.getElementById('recipient').value,
+        eventType: document.getElementById('eventType').value,
+        payload: document.getElementById('payload').value
+      };
+      statusEl.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/notifications/send', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authHeader()
+          },
+          body: JSON.stringify(body)
+        });
+        const text = await res.text();
+        statusEl.textContent = `HTTP ${res.status}`;
+        outEl.textContent = formatJson(text);
+      } catch (e) {
+        statusEl.textContent = 'Error';
+        outEl.textContent = e.message;
+      }
+    }
+
+    function formatJson(raw) {
+      try { return JSON.stringify(JSON.parse(raw), null, 2); }
+      catch { return raw; }
+    }
+  </script>
+</body>
+</html>
